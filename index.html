@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1f3a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <title>Himnario IPN 5 de Abril Chillán</title>
+  <style>
+    :root {
+      --azul: #0b1f3a;
+      --azul-claro: #16325c;
+      --dorado: #d4af37;
+      --blanco: #ffffff;
+      --fondo: #f4f6f9;
+      --texto: #1a1a1a;
+      --tamano-letra: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background-color: var(--fondo); color: var(--texto); padding-bottom: 40px; }
+    header { background-color: var(--azul); color: var(--blanco); padding: 16px; text-align: center; border-bottom: 3px solid var(--dorado); position: sticky; top: 0; z-index: 100; }
+    header h1 { font-size: 18px; color: var(--dorado); }
+    header p { font-size: 12px; color: #e0e6ed; margin-top: 2px; }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    #vista-inicio { display: flex; flex-direction: column; gap: 18px; margin-top: 24px; padding: 0 10px; }
+
+    .tarjeta-culto {
+      display: none;
+      background-color: var(--blanco);
+      border: 2px solid var(--dorado);
+      border-top: 6px solid var(--azul);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+    .culto-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .culto-titulo { font-size: 17px; font-weight: bold; color: var(--azul); }
+    .culto-fecha { font-size: 13px; font-weight: bold; color: var(--azul); background-color: #f8f1d4; border: 1px solid var(--dorado); padding: 3px 10px; border-radius: 20px; }
+    .culto-lista { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .culto-lista li { font-size: 15px; color: var(--texto); padding: 8px 12px; background-color: #f8fafc; border-left: 3px solid var(--dorado); border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .culto-item-clicable { cursor: pointer; color: var(--azul) !important; font-weight: bold; }
+    .culto-flecha { color: var(--dorado); font-size: 18px; font-weight: bold; margin-left: 8px; }
+
+    .btn-inicio { background-color: var(--azul); color: var(--blanco); border: 3px solid var(--dorado); border-radius: 14px; padding: 28px 20px; font-size: 24px; font-weight: bold; font-family: Arial, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center; }
+    .btn-inicio span { display: block; font-size: 14px; font-weight: normal; color: var(--dorado); margin-top: 6px; }
+
+    #vista-lista { display: none; }
+    .barra-superior-lista { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+    .titulo-seccion { font-size: 18px; font-weight: bold; color: var(--azul); }
+    .buscador { width: 100%; padding: 12px 14px; font-size: 16px; border: 2px solid var(--azul); border-radius: 8px; margin-bottom: 14px; outline: none; }
+    .buscador:focus { border-color: var(--dorado); }
+    .lista-himnos { display: flex; flex-direction: column; gap: 10px; }
+    .tarjeta { background: var(--blanco); border-left: 5px solid var(--dorado); border-radius: 8px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tarjeta-titulo { font-size: 16px; font-weight: bold; color: var(--azul); }
+    .tarjeta-nota { font-size: 13px; font-weight: bold; color: var(--azul); background-color: #f8f1d4; border: 1px solid var(--dorado); padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+
+    #vista-lectura { display: none; }
+    .barra-controles { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
+    .btn { background-color: var(--azul); color: var(--blanco); border: none; padding: 10px 14px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .btn-dorado { background-color: var(--dorado); color: var(--azul); }
+    .controles-fuente { display: flex; gap: 8px; }
+    .panel-letra { background: var(--blanco); padding: 20px; border-radius: 10px; border-top: 4px solid var(--dorado); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .lectura-titulo { font-size: 22px; color: var(--azul); margin-bottom: 6px; text-align: center; }
+    .lectura-nota { text-align: center; font-size: 15px; color: var(--azul-claro); font-weight: bold; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+    .lectura-cuerpo { font-size: var(--tamano-letra); line-height: 1.6; white-space: pre-wrap; text-align: center; }
+    .cargando { text-align: center; padding: 16px; color: var(--azul); font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Iglesia Pentecostal Nazareth</h1>
+    <p>Templo 5 de Abril - Chillán</p>
+  </header>
+
+  <div class="container">
+    <div id="vista-inicio">
+      <div id="tarjeta-culto" class="tarjeta-culto">
+        <div class="culto-header">
+          <div class="culto-titulo">Programa del Culto</div>
+          <div id="culto-fecha" class="culto-fecha"></div>
+        </div>
+        <ul id="culto-lista" class="culto-lista"></ul>
+      </div>
+
+      <button id="btn-cat-himnos" class="btn-inicio">
+        Himnos
+        <span>Ver listado de himnos</span>
+      </button>
+      <button id="btn-cat-alabanzas" class="btn-inicio">
+        Alabanzas
+        <span>Ver listado de alabanzas</span>
+      </button>
+      <div id="estado-carga" class="cargando">Cargando himnario...</div>
+    </div>
+
+    <div id="vista-lista">
+      <div class="barra-superior-lista">
+        <button id="btn-inicio" class="btn">Inicio</button>
+        <div id="titulo-categoria" class="titulo-seccion"></div>
+      </div>
+      <input type="text" id="buscador" class="buscador" placeholder="Buscar por número o título...">
+      <div id="lista" class="lista-himnos"></div>
+    </div>
+
+    <div id="vista-lectura">
+      <div class="barra-controles">
+        <button id="btn-volver" class="btn">Volver</button>
+        <div class="controles-fuente">
+          <button id="btn-menos" class="btn btn-dorado">A-</button>
+          <button id="btn-mas" class="btn btn-dorado">A+</button>
+        </div>
+      </div>
+      <div class="panel-letra">
+        <h2 id="lectura-titulo" class="lectura-titulo"></h2>
+        <div id="lectura-nota" class="lectura-nota"></div>
+        <div id="lectura-cuerpo" class="lectura-cuerpo"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzasq__EahWnoaEwG82J91EvyjimwicZ3m8CfnAJWRoh6Zivt0QPQW-3Eu1g6xP5zK2/exec';
+    var todosHimnos = [];
+    var datosCulto = null;
+    var categoriaActual = '';
+    var tamanoActual = 18;
+    var vinoDeInicio = false;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function() {});
+    }
+
+    function iniciarApp() {
+      document.getElementById('btn-cat-himnos').addEventListener('click', function() { abrirCategoria('Himnos'); });
+      document.getElementById('btn-cat-alabanzas').addEventListener('click', function() { abrirCategoria('Alabanzas'); });
+      document.getElementById('btn-inicio').addEventListener('click', irInicio);
+      document.getElementById('buscador').addEventListener('input', filtrar);
+      document.getElementById('btn-volver').addEventListener('click', volverALista);
+      document.getElementById('btn-menos').addEventListener('click', function() { cambiarTamano(-2); });
+      document.getElementById('btn-mas').addEventListener('click', function() { cambiarTamano(2); });
+
+      var estadoEl = document.getElementById('estado-carga');
+
+      // 1. Cargar copia guardada al instante (funciona sin internet)
+      var guardado = localStorage.getItem('himnario_datos');
+      if (guardado) {
+        try {
+          var cache = JSON.parse(guardado);
+          todosHimnos = cache.himnos || [];
+          datosCulto = cache.culto || null;
+          if (datosCulto) renderizarCulto();
+          estadoEl.textContent = 'Modo sin conexión (datos guardados)';
+        } catch (e) {}
+      }
+
+      // 2. Intentar actualizar desde Google Sheets si hay internet
+      fetch(API_URL)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          todosHimnos = data.himnos || [];
+          datosCulto = data.culto || null;
+          localStorage.setItem('himnario_datos', JSON.stringify(data));
+          if (datosCulto) renderizarCulto();
+          if (categoriaActual) filtrar();
+          estadoEl.style.display = 'none';
+        })
+        .catch(function() {
+          if (!todosHimnos.length) {
+            estadoEl.textContent = 'Sin conexión. Ábrelo una vez con internet para guardar los himnos.';
+          }
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', iniciarApp);
+
+    function renderizarCulto() {
+      if (!datosCulto) return;
+      var fechaEl = document.getElementById('culto-fecha');
+      var listaEl = document.getElementById('culto-lista');
+      listaEl.innerHTML = '';
+
+      if (datosCulto.fecha) {
+        fechaEl.textContent = datosCulto.fecha;
+        fechaEl.style.display = 'inline-block';
+      } else {
+        fechaEl.style.display = 'none';
+      }
+
+      if (datosCulto.cantos && datosCulto.cantos.length) {
+        for (var i = 0; i < datosCulto.cantos.length; i++) {
+          (function(textoCanto) {
+            var li = document.createElement('li');
+            var spanTexto = document.createElement('span');
+            spanTexto.textContent = textoCanto;
+            li.appendChild(spanTexto);
+
+            var encontrado = buscarCantoEnIndice(textoCanto);
+            if (encontrado) {
+              li.className = 'culto-item-clicable';
+              var flecha = document.createElement('span');
+              flecha.className = 'culto-flecha';
+              flecha.textContent = '›';
+              li.appendChild(flecha);
+              li.addEventListener('click', function() {
+                vinoDeInicio = true;
+                abrirHimno(encontrado);
+              });
+            }
+            listaEl.appendChild(li);
+          })(datosCulto.cantos[i]);
+        }
+      }
+      document.getElementById('tarjeta-culto').style.display = 'block';
+    }
+
+    function buscarCantoEnIndice(texto) {
+      if (!todosHimnos.length || !texto) return null;
+      var t = texto.toLowerCase().trim();
+      for (var i = 0; i < todosHimnos.length; i++) {
+        var tit = (todosHimnos[i].titulo || '').toLowerCase().trim();
+        if (tit && (t.indexOf(tit) !== -1 || tit.indexOf(t) !== -1)) return todosHimnos[i];
+      }
+      var coincidenciaNum = t.match(/\b(\d+)\b/);
+      if (coincidenciaNum) {
+        var numBuscado = coincidenciaNum[1];
+        var esAlabanza = t.indexOf('alabanza') !== -1;
+        var esHimno = t.indexOf('himno') !== -1;
+        for (var j = 0; j < todosHimnos.length; j++) {
+          var h = todosHimnos[j];
+          if ((h.numero || '').toString().trim() === numBuscado) {
+            var cat = (h.categoria || '').toLowerCase();
+            if (esAlabanza && cat.indexOf('alabanza') === -1) continue;
+            if (esHimno && cat.indexOf('himno') === -1) continue;
+            return h;
+          }
+        }
+      }
+      return null;
+    }
+
+    function abrirCategoria(cat) {
+      categoriaActual = cat;
+      vinoDeInicio = false;
+      document.getElementById('titulo-categoria').textContent = cat;
+      document.getElementById('buscador').value = '';
+      document.getElementById('vista-inicio').style.display = 'none';
+      document.getElementById('vista-lectura').style.display = 'none';
+      document.getElementById('vista-lista').style.display = 'block';
+      filtrar();
+      window.scrollTo(0, 0);
+    }
+
+    function irInicio() {
+      categoriaActual = '';
+      vinoDeInicio = false;
+      document.getElementById('vista-lista').style.display = 'none';
+      document.getElementById('vista-lectura').style.display = 'none';
+      document.getElementById('vista-inicio').style.display = 'flex';
+      window.scrollTo(0, 0);
+    }
+
+    function filtrar() {
+      var q = document.getElementById('buscador').value.toLowerCase().trim();
+      var catBuscada = categoriaActual.toLowerCase();
+      var filtrados = todosHimnos.filter(function(h) {
+        var catItem = (h.categoria || '').toLowerCase();
+        var coincideCat = catBuscada === 'himnos'
+          ? catItem.indexOf('himno') !== -1
+          : catItem.indexOf('alabanza') !== -1;
+        var coincideTexto = (h.numero + ' ' + h.titulo).toLowerCase().indexOf(q) !== -1;
+        return coincideCat && coincideTexto;
+      });
+      mostrarLista(filtrados);
+    }
+
+    function mostrarLista(lista) {
+      var contenedor = document.getElementById('lista');
+      contenedor.innerHTML = '';
+      if (!todosHimnos.length) {
+        contenedor.innerHTML = '<div class="cargando">Cargando datos...</div>';
+        return;
+      }
+      if (!lista.length) {
+        contenedor.innerHTML = '<div class="cargando">No se encontraron elementos en ' + categoriaActual + '.</div>';
+        return;
+      }
+      for (var j = 0; j < lista.length; j++) {
+        (function(h) {
+          var div = document.createElement('div');
+          div.className = 'tarjeta';
+          div.addEventListener('click', function() {
+            vinoDeInicio = false;
+            abrirHimno(h);
+          });
+          var tituloDiv = document.createElement('div');
+          tituloDiv.className = 'tarjeta-titulo';
+          tituloDiv.textContent = h.numero ? (h.numero + ' - ' + h.titulo) : h.titulo;
+          div.appendChild(tituloDiv);
+          if (h.nota) {
+            var notaSpan = document.createElement('span');
+            notaSpan.className = 'tarjeta-nota';
+            notaSpan.textContent = 'Nota: ' + h.nota;
+            div.appendChild(notaSpan);
+          }
+          contenedor.appendChild(div);
+        })(lista[j]);
+      }
+    }
+
+    function abrirHimno(h) {
+      document.getElementById('lectura-titulo').textContent = h.numero ? (h.numero + ' - ' + h.titulo) : h.titulo;
+      var notaEl = document.getElementById('lectura-nota');
+      if (h.nota) {
+        notaEl.textContent = 'Nota: ' + h.nota;
+        notaEl.style.display = 'block';
+      } else {
+        notaEl.style.display = 'none';
+      }
+      var cuerpoEl = document.getElementById('lectura-cuerpo');
+      cuerpoEl.innerHTML = formatearCoros(h.letra);
+      document.getElementById('vista-inicio').style.display = 'none';
+      document.getElementById('vista-lista').style.display = 'none';
+      document.getElementById('vista-lectura').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    function volverALista() {
+      document.getElementById('vista-lectura').style.display = 'none';
+      if (vinoDeInicio) {
+        vinoDeInicio = false;
+        document.getElementById('vista-inicio').style.display = 'flex';
+      } else {
+        document.getElementById('vista-lista').style.display = 'block';
+      }
+    }
+
+    function cambiarTamano(delta) {
+      tamanoActual = Math.min(36, Math.max(14, tamanoActual + delta));
+      document.documentElement.style.setProperty('--tamano-letra', tamanoActual + 'px');
+    }
+
+    function formatearCoros(texto) {
+      if (!texto) return 'Letra no disponible.';
+      var seguro = String(texto).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+      var bloques = seguro.split(/\n\s*\n/);
+      return bloques.map(function(b) {
+        if (/^\s*(coro|estribillo)\b/i.test(b)) {
+          return '<strong>' + b + '</strong>';
+        }
+        return b;
+      }).join('\n\n');
+    }
+  </script>
+</body>
+</html>
